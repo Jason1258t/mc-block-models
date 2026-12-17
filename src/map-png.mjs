@@ -2,9 +2,8 @@
  * PNG без зависимостей (node:zlib).
  * Копия из tfc-scripts (mcp/tools/map-png.mjs), адаптирована для автономного пакета
  * @jason1258t/mc-block-models. Исходный код tfc-scripts; лицензия smithy/TFC Studio —
- * см. NOTICE. В этом пакете используется только encodePng (RGBA 8 бит).
- *
- * decodePng оставлен для полноты: используется textures.mjs при загрузке текстур.
+ * см. NOTICE. encodePng используется в src/index.mjs (генерация PNG текстур),
+ * decodePng — в src/textures.mjs (загрузка текстур).
  * Чересстрочные PNG не поддерживаются.
  */
 import zlib from 'node:zlib';

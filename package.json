@@ -33,6 +33,13 @@
     "NOTICE"
   ],
   "scripts": {
-    "build": "node scripts/build.mjs"
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs",
+    "acceptance": "node --test test/acceptance.test.mjs test/codec.test.mjs",
+    "pack:check": "node scripts/check-tarball.mjs",
+    "test": "npm run check && npm run acceptance"
+  },
+  "dependencies": {
+    "@jason1258t/mc-resources": "0.1.0"
   }
 }

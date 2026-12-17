@@ -68,6 +68,7 @@ export interface BlockModel {
   loader: string | null;
   loaderJson: Record<string, unknown> | null;
   children: Record<string, unknown> | null;
+  overrides?: Array<{ predicate: Record<string, unknown>; model: string }>;
 }
 
 /** Выходной файл block-models/<ns>.json (формат v1). */
@@ -95,11 +96,13 @@ export interface BlockVariantMap {
   mp?: Array<[string | null, Array<[number, number, number, number?]>]>;
 }
 
-/** Один треугольник кода (грани блока, отрисованного кодом). */
+/** Один треугольник кода (грань блока, отрисованного кодом). */
 export interface BlockModelQuad {
   tex: string | null;
+  /** Три вершины треугольника в пикселях модели. */
   P: Array<[number, number, number]>;
-  UV: Array<[number, number]>;
+  /** Плоские UV четырёхугольника: [u1, v1, u2, v2]. */
+  uv: [number, number, number, number];
 }
 
 /** Один вариант кода: условие состояния + треугольники. */
@@ -152,7 +155,11 @@ export interface WriteBlockModelsResult {
 }
 
 /** Загрузка текстуры (autonomная версия loadTexture). */
-export function loadTexture(layers: ResourceLayer[], id: string, cache?: Map<string, TextureResult | null>): TextureResult | null;
+export function loadTexture(
+  layers: ResourceLayer[],
+  id: string,
+  cache?: Map<string, TextureResult | TextureError | null>,
+): TextureResult | TextureError | null;
 
 /** Разбор .obj в треугольники (autonomная версия objTriangles). */
 export function objTriangles(layers: ResourceLayer[], m: BlockModel, warnings: Set<string>): Array<{
@@ -167,7 +174,10 @@ export function objTriangles(layers: ResourceLayer[], m: BlockModel, warnings: S
 export function findResource(layers: ResourceLayer[], p: string): { data: Buffer; layer: ResourceLayer; from: string } | null;
 
 /** Чтение JSON ресурса (с BOM, lenient). */
-export function readJsonRes(layers: ResourceLayer[], p: string): { data: Buffer; layer: ResourceLayer; from: string; json: unknown } | null;
+export function readJsonRes(
+  layers: ResourceLayer[],
+  p: string,
+): { data: Buffer; layer: ResourceLayer; from: string; json: unknown; error?: string } | null;
 
 /** 'ns:path' → { ns, path }. */
 export function resLoc(id: string, def?: string): { ns: string; path: string };
@@ -194,6 +204,12 @@ export interface TextureResult {
   rgb: Int32Array;
   a: Uint8Array;
   frames: number;
+  from: string;
+}
+
+/** Ошибка декодирования существующего файла текстуры. */
+export interface TextureError {
+  error: string;
   from: string;
 }
 

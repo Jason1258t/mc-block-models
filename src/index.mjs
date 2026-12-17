@@ -2,9 +2,10 @@
  * @jason1258t/mc-block-models — сборка моделей блоков и текстур Minecraft для просмотра схем.
  *
  * Главный модуль. Перенос с tfc-scripts (mods/block-models.mjs) в автономный npm-пакет:
- * все зависимости от tfc-среды (data.mjs, jars.mjs, kubejs.mjs, render.mjs, resources.mjs)
- * заменены автономными версиями в этом пакете (src/*.mjs). Нет зависимости от @tfc/core,
- * @jason1258t/*, TFC checkout, переменных окружения TFC_PACK_ROOT/WORK.
+ * все зависимости от tfc-среды (data.mjs, jars.mjs, kubejs.mjs, render.mjs) заменены
+ * автономными версиями в этом пакете (src/*.mjs), общие resource-функции берутся из
+ * @jason1258t/mc-resources 0.1.0. Нет зависимости от @tfc/core, TFC checkout,
+ * переменных окружения TFC_PACK_ROOT/WORK.
  *
  * Формат вывода (см. types/index.d.ts):
  *   { v: 1,
@@ -33,6 +34,18 @@ import { loadModel, readJsonRes, resolveFaceTexture, resLoc } from './resources.
 // Удобство для потребителя (генератор иконок и т. п.): автономные загрузчики текстур и OBJ.
 export { loadTexture } from './textures.mjs';
 export { objTriangles } from './obj.mjs';
+// Публичные хелперы ресурсов и моделей (см. types/index.d.ts).
+export {
+  blockstatePath,
+  findResource,
+  loadModel,
+  modelPath,
+  readJsonRes,
+  resLoc,
+  resolveFaceTexture,
+  resolveTexture,
+  texturePath,
+} from './resources.mjs';
 
 export const BLOCK_MODELS_VERSION = 1;
 
@@ -92,7 +105,8 @@ function wrapped(layers, m) {
  *   blockstates — [{ ns, path }] всех блоков сборки,
  *   models — [{ ns, path: 'block/…' }] моделей блоков модов из PARTIAL_NAMESPACES (раздел pm),
  *   codeBlock(ns, path) → { rotate: 'facing', variants: [{ when, quads }] } | null — блок без модели, который
- *   рисуется кодом предмета (сундуки): грани → треугольники, варианты по facing × when,
+ *   рисуется кодом предмета (сундуки): quads — [{ tex, P: [p0, p1, p2], uv: [u1, v1, u2, v2] }],
+ *   грани → треугольники, варианты по facing × when,
  *   copyTexture(id) → путь в icons/ или null (файл текстуры из распакованных jar); нет файла — текстуру кодируем сами.
  * Возвращает { blocks, models, geometry, textures, noModel, partials, codeBlocks, kb, warnings }.
  */
