@@ -1,0 +1,30 @@
+@jason1258t/mc-block-models — сторонний код и лицензии
+====================================================
+
+Этот пакет содержит код следующих источников. Лицензия на наш код — MIT (см. LICENSE).
+При переносе стороннего кода сохраняются его исходные лицензии и уведомления.
+Ресурсы Minecraft и модов в пакет не включаются.
+
+1. Наш код (src/*.mjs, scripts/build.mjs, types/index.d.ts)
+   - Автор: Jason1258t
+   - Лицензия: MIT (см. LICENSE)
+   - Источник: github.com/Jason1258t/mc-block-models
+
+2. encodePng / decodePng (src/map-png.mjs)
+   - Перенесены из репозитория tfc-scripts (mcp/tools/map-png.mjs)
+   - Источник: github.com/Jason1258t/tfc-plans (подмодуль scripts/, пакет @tfc/scripts)
+   - Лицензия tfc-scripts: не указана явно в репозитории (нет файла LICENSE в корне
+     tfc-scripts на момент переноса). Перед публикацией уточнить у правообладателя и
+     зафиксировать здесь. Код используется в соответствии с принципом совместимости
+     с MIT; не претендует на исключительные права.
+
+3. Логика загрузки ресурсов, текстур и OBJ (src/resources.mjs, src/textures.mjs,
+   src/obj.mjs, src/index.mjs)
+   - Перенесена и адаптирована из tfc-scripts (mcp/resources.mjs, mcp/render.mjs,
+     mods/block-models.mjs)
+   - Источник: github.com/Jason1258t/tfc-plans (подмодуль scripts/, пакет @tfc/scripts)
+   - Лицензия: см. пункт 2.
+
+4. Ресурсы Minecraft (текстуры, модели, блокстейты)
+   - Не включаются в пакет; загружаются вызывающим через слои ресурсов (ResourceLayer)
+     из локальных файлов/жар при запуске writeBlockModels.

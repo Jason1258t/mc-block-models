@@ -4,6 +4,14 @@
   "private": true,
   "description": "Сборка моделей блоков и текстур Minecraft для просмотра схем.",
   "type": "module",
+  "main": "dist/index.mjs",
+  "types": "types/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs",
+      "types": "./types/index.d.ts"
+    }
+  },
   "license": "MIT",
   "author": "Jason1258t",
   "repository": {
@@ -19,8 +27,12 @@
   },
   "files": [
     "dist",
+    "types",
     "README.md",
     "LICENSE",
     "NOTICE"
-  ]
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  }
 }
