@@ -267,6 +267,7 @@ test('палитры переданных слоёв и callbacks OBJ сохра
     new Set(),
   );
   assert.equal(tris.length, 1, 'насадка скрыта callback');
+  fs.mkdirSync(path.join(ROOT, '.tmp'), { recursive: true });
   const tmp = fs.mkdtempSync(path.join(ROOT, '.tmp/palette-'));
   try {
     api.writeBlockModels({

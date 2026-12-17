@@ -13,21 +13,17 @@
   "logs": [
     "модели блоков: 7 блоков, 9 моделей, 9 геометрий, 5 текстур, без элементов 1, частей 2, кодом 1 — block-models/ 2KB"
   ],
-  "outFiles": [
-    "create.json",
-    "minecraft.json",
-    "other.json"
-  ],
+  "outFiles": ["create.json", "minecraft.json", "other.json"],
   "jsonSha256": {
     "create.json": "73eaa1b07f2ab8d26210c149b2da8e4851e72ba4827a765431b97ce4dc91d06c",
     "minecraft.json": "cf9adc85de798048d0e62e8ad165faff00df902cc5ac037ed8c83e3297e55ea7",
     "other.json": "bd1a31b9540fd9ae2c6be5612813eac0cadcd0c9a9b179ca8b3f9a7da9c0bcbe"
   },
   "pngSha256": {
-    "create/block/belt.png": "7a70ace5cf5424d6c576e0af279a1296e57d89289f64bec37a2f2138808c5624",
-    "minecraft/block/chest.png": "862d972bdec45caec5dfdaeb46bce1ff791b84fb629b43e942f6e3d425a6e1ab",
-    "minecraft/block/obj.png": "4722c651163ab447885b6fbd71196e775ad553347865ed5da805c9c7aee24153",
-    "minecraft/block/slab.png": "78b256c6d8d1881025431d0d289f617f06e377d2f5051c915c475151d04f8e70",
-    "minecraft/block/stone.png": "b0a9d98cbee12d5b4d1da4e6b5cb672a6e875751a3837ef605d99b02fcaf7437"
+    "create/block/belt.png": "dbc486d1767444365b82b1582bf5d3de3054ee735c8e6d7da7f7c071aa0d6833",
+    "minecraft/block/chest.png": "997cc0b690156ba6a128f3fdad2428402276f22aaf4c7c9c355847e2e43183bc",
+    "minecraft/block/obj.png": "45281ea8cb9f6938e655b7a78621270002f2cc0ff63571199e244bcf8955cda2",
+    "minecraft/block/slab.png": "a936ebb8773e11f029f6e4b1dbcc8893c541686313a3d54cdd067fbf26454b7c",
+    "minecraft/block/stone.png": "cbf8b5ebe257e7a424972c3a1d512d789b9f5fbf4995ba84d9cccecfb58ebedc"
   }
 }

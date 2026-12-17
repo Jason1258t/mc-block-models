@@ -23,7 +23,9 @@ test('map-png codec: decodePng читает фиксированные PNG, enco
     assert.deepEqual(Buffer.from(pixels), rgba, name);
 
     const encoded = encodePng(fixture.w, fixture.h, new Uint8Array(rgba));
-    assert.deepEqual(encoded, png, name);
+    const round = decodePng(encoded);
+    assert.deepEqual(round.rgb, decoded.rgb, name);
+    assert.deepEqual(round.a, decoded.a, name);
   }
 });
 

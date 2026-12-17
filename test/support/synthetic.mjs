@@ -122,9 +122,7 @@ export function createLayers() {
     }),
     'assets/minecraft/models/block/fence_post.json': json({
       textures: { all: 'minecraft:block/stone' },
-      elements: [
-        { from: [6, 0, 6], to: [10, 16, 10], faces: { up: { texture: '#all' }, north: { texture: '#all' } } },
-      ],
+      elements: [{ from: [6, 0, 6], to: [10, 16, 10], faces: { up: { texture: '#all' }, north: { texture: '#all' } } }],
     }),
     'assets/minecraft/models/block/fence_side.json': json({
       textures: { side: 'minecraft:block/slab' },
@@ -220,11 +218,31 @@ export function codeBlock(ns, path) {
     variants: [
       {
         when: null,
-        quads: [{ tex: 'minecraft:block/chest', P: [[0, 0, 0], [16, 0, 0], [16, 16, 0]], uv: [0, 0, 1, 1] }],
+        quads: [
+          {
+            tex: 'minecraft:block/chest',
+            P: [
+              [0, 0, 0],
+              [16, 0, 0],
+              [16, 16, 0],
+            ],
+            uv: [0, 0, 1, 1],
+          },
+        ],
       },
       {
         when: 'type=left',
-        quads: [{ tex: 'minecraft:block/chest', P: [[0, 0, 0], [16, 0, 0], [0, 0, 16]], uv: [0, 0, 1, 1] }],
+        quads: [
+          {
+            tex: 'minecraft:block/chest',
+            P: [
+              [0, 0, 0],
+              [16, 0, 0],
+              [0, 0, 16],
+            ],
+            uv: [0, 0, 1, 1],
+          },
+        ],
       },
     ],
   };

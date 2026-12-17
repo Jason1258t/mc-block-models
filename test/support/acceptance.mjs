@@ -5,13 +5,21 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { decodePng } from '../../dist/map-png.mjs';
 import { fileURLToPath } from 'node:url';
 import { writeBlockModels } from '@jason1258t/mc-block-models';
 import { BLOCKSTATES, MODELS, codeBlock, createLayers } from './synthetic.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
-export const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
+export const sha256 = (buf) => {
+  // PNG сравниваются по пикселям: сжатие zlib зависит от ОС/Node.
+  if (buf.subarray(0, 8).toString('hex') === '89504e470d0a1a0a') {
+    const p = decodePng(buf);
+    buf = Buffer.from(JSON.stringify([p.width, p.height, [...p.rgb], [...p.a]]));
+  }
+  return crypto.createHash('sha256').update(buf).digest('hex');
+};
 
 function listFiles(dir, prefix = '') {
   if (!fs.existsSync(dir)) return [];
@@ -26,6 +34,7 @@ function listFiles(dir, prefix = '') {
 }
 
 export function runAcceptance({ copyTexture = null, workDir } = {}) {
+  fs.mkdirSync(path.join(ROOT, '.tmp'), { recursive: true });
   const baseDir = workDir ?? fs.mkdtempSync(path.join(ROOT, '.tmp', 'acceptance-'));
   const outDir = path.join(baseDir, 'block-models');
   const iconsDir = path.join(baseDir, 'icons');
