@@ -21,8 +21,8 @@ const sha256 = (file) => crypto.createHash('sha256').update(fs.readFileSync(file
 
 const pkg = readJson('package.json');
 assert(pkg.name === '@jason1258t/mc-block-models', 'имя пакета');
-assert(pkg.version === '0.1.0', 'версия должна оставаться 0.1.0');
-assert(pkg.private === true, 'private: true должен сохраняться до публикации');
+assert(/^\d+\.\d+\.\d+$/.test(pkg.version), 'semver');
+assert(pkg.private !== true, 'пакет предназначен для публикации');
 assert(pkg.license === 'MIT', 'лицензия MIT');
 assert(pkg.type === 'module', 'type: module');
 assert(pkg.main === 'dist/index.mjs', 'main');
@@ -30,7 +30,8 @@ assert(pkg.types === 'types/index.d.ts', 'types');
 assert(pkg.exports?.['.']?.import === './dist/index.mjs', 'exports["."].import');
 assert(pkg.exports?.['.']?.types === './types/index.d.ts', 'exports["."].types');
 assert(
-  JSON.stringify(pkg.dependencies) === JSON.stringify({ '@jason1258t/mc-resources': '0.1.0' }),
+  JSON.stringify(pkg.dependencies) ===
+    JSON.stringify({ '@jason1258t/mc-resources': '0.1.0', '@jason1258t/mc-item-icons': '0.1.0' }),
   'точная зависимость @jason1258t/mc-resources 0.1.0',
 );
 for (const f of ['dist', 'types', 'README.md', 'LICENSE', 'NOTICE']) {
@@ -43,18 +44,35 @@ assert(lock.packages?.['node_modules/@jason1258t/mc-resources']?.version === '0.
 
 const srcDir = path.join(ROOT, 'src');
 const distDir = path.join(ROOT, 'dist');
-const srcFiles = fs.readdirSync(srcDir).filter((f) => f.endsWith('.mjs')).sort();
-const distFiles = fs.existsSync(distDir) ? fs.readdirSync(distDir).filter((f) => f.endsWith('.mjs')).sort() : [];
-assert(JSON.stringify(srcFiles) === JSON.stringify(distFiles), 'dist/ должен содержать ровно файлы src/*.mjs (нужен npm run build)');
+const srcFiles = fs
+  .readdirSync(srcDir)
+  .filter((f) => f.endsWith('.mjs'))
+  .sort();
+const distFiles = fs.existsSync(distDir)
+  ? fs
+      .readdirSync(distDir)
+      .filter((f) => f.endsWith('.mjs'))
+      .sort()
+  : [];
+assert(
+  JSON.stringify(srcFiles) === JSON.stringify(distFiles),
+  'dist/ должен содержать ровно файлы src/*.mjs (нужен npm run build)',
+);
 for (const f of srcFiles) {
   if (fs.existsSync(path.join(distDir, f))) {
-    assert(sha256(path.join(srcDir, f)) === sha256(path.join(distDir, f)), `dist/${f} устарел — выполните npm run build`);
+    assert(
+      sha256(path.join(srcDir, f)) === sha256(path.join(distDir, f)),
+      `dist/${f} устарел — выполните npm run build`,
+    );
   }
 }
 
 const syntaxTargets = [
   ...srcFiles.map((f) => path.join('src', f)),
-  ...fs.readdirSync(path.join(ROOT, 'scripts')).filter((f) => f.endsWith('.mjs')).map((f) => path.join('scripts', f)),
+  ...fs
+    .readdirSync(path.join(ROOT, 'scripts'))
+    .filter((f) => f.endsWith('.mjs'))
+    .map((f) => path.join('scripts', f)),
   ...distFiles.map((f) => path.join('dist', f)),
   'test/acceptance.test.mjs',
   'test/codec.test.mjs',

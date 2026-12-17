@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as api from '@jason1258t/mc-block-models';
 import { runAcceptance, sha256 } from './support/acceptance.mjs';
-import { PNG_FIXTURES, createLayers, pngBytes } from './support/synthetic.mjs';
+import { PNG_FIXTURES, createLayers, pngBytes, memoryLayer } from './support/synthetic.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const EXPECTED = JSON.parse(fs.readFileSync(path.join(ROOT, 'test/expected.json'), 'utf8'));
@@ -24,7 +24,10 @@ test('writeBlockModels: фиксированные JSON и PNG совпадаю�
 
     // Входные PNG не меняются при decode → encode: хэши выходных PNG равны хэшам фикстур.
     for (const rel of Object.keys(manifest.pngSha256)) {
-      const fixture = rel.split('/').pop().replace(/\.png$/, '');
+      const fixture = rel
+        .split('/')
+        .pop()
+        .replace(/\.png$/, '');
       assert.equal(manifest.pngSha256[rel], sha256(pngBytes(fixture)), `PNG ${rel} изменился`);
     }
 
@@ -213,4 +216,68 @@ test('objTriangles: разбор синтетического OBJ и flip_v', ()
     [0, 0],
   ]);
   assert.equal(tris[0].tex, 'minecraft:block/obj');
+});
+
+test('палитры переданных слоёв и callbacks OBJ сохраняют поведение рендера', async () => {
+  const { encodePng, decodePng } = await import('../dist/map-png.mjs');
+  const png = (color) => encodePng(1, 1, new Uint8Array([...color, 255]));
+  const atlas = (perm) =>
+    JSON.stringify({
+      sources: [
+        {
+          type: 'paletted_permutations',
+          textures: ['test:block/base'],
+          palette_key: 'test:key',
+          permutations: { dyed: perm },
+        },
+      ],
+    });
+  const layers = [
+    memoryLayer({
+      label: 'fixture',
+      files: {
+        'assets/minecraft/atlases/blocks.json': atlas('test:red'),
+        'assets/test/textures/block/base.png': png([100, 100, 100]),
+        'assets/test/textures/key.png': png([100, 100, 100]),
+        'assets/test/textures/red.png': png([255, 0, 0]),
+        'assets/test/textures/green.png': png([0, 255, 0]),
+        'assets/test/models/block/cube.json': JSON.stringify({
+          textures: { all: 'test:block/base_dyed' },
+          elements: [{ from: [0, 0, 0], to: [16, 16, 16], faces: { up: { texture: '#all' } } }],
+        }),
+        'assets/test/blockstates/cube.json': JSON.stringify({ variants: { '': { model: 'test:block/cube' } } }),
+        'assets/test/model.obj': 'v 0 0 0\nv 1 0 0\nv 0 1 0\ng drill_frame\nf 1 2 3\ng upgrade\nf 1 2 3',
+      },
+    }),
+  ];
+  assert.equal(api.loadTexture(layers, 'test:block/base_dyed').rgb[0], 0xff0000);
+  const override = memoryLayer({
+    label: 'override',
+    files: { 'assets/minecraft/atlases/blocks.json': atlas('test:green') },
+  });
+  assert.equal(api.loadTexture([override, ...layers], 'test:block/base_dyed').rgb[0], 0x00ff00);
+  const tris = api.objTriangles(
+    layers,
+    {
+      id: 'test:obj',
+      textures: { particle: 'test:block/base' },
+      loader: 'immersiveengineering:ie_obj',
+      loaderJson: { model: 'test:model.obj', callbacks: 'immersiveengineering:drill' },
+    },
+    new Set(),
+  );
+  assert.equal(tris.length, 1, 'насадка скрыта callback');
+  const tmp = fs.mkdtempSync(path.join(ROOT, '.tmp/palette-'));
+  try {
+    api.writeBlockModels({
+      layers,
+      blockstates: [{ ns: 'test', path: 'cube' }],
+      outDir: path.join(tmp, 'models'),
+      iconsDir: path.join(tmp, 'icons'),
+    });
+    const image = decodePng(fs.readFileSync(path.join(tmp, 'icons/test/block/base_dyed.png')));
+    assert.equal(image.rgb[0], 0xff0000);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });

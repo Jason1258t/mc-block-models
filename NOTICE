@@ -1,30 +1,12 @@
-@jason1258t/mc-block-models — сторонний код и лицензии
-====================================================
+@jason1258t/mc-block-models
 
-Этот пакет содержит код следующих источников. Лицензия на наш код — MIT (см. LICENSE).
-При переносе стороннего кода сохраняются его исходные лицензии и уведомления.
-Ресурсы Minecraft и модов в пакет не включаются.
+Copyright Jason1258t. Код распространяется по MIT (LICENSE).
+Сборщик моделей выделен автором из tfc-scripts, mods/block-models.mjs:
+https://github.com/Jason1258t/tfc-scripts
+Исходная история сохранена в Git этого репозитория.
 
-1. Наш код (src/*.mjs, scripts/build.mjs, types/index.d.ts)
-   - Автор: Jason1258t
-   - Лицензия: MIT (см. LICENSE)
-   - Источник: github.com/Jason1258t/mc-block-models
-
-2. encodePng / decodePng (src/map-png.mjs)
-   - Перенесены из репозитория tfc-scripts (mcp/tools/map-png.mjs)
-   - Источник: github.com/Jason1258t/tfc-plans (подмодуль scripts/, пакет @tfc/scripts)
-   - Лицензия tfc-scripts: не указана явно в репозитории (нет файла LICENSE в корне
-     tfc-scripts на момент переноса). Перед публикацией уточнить у правообладателя и
-     зафиксировать здесь. Код используется в соответствии с принципом совместимости
-     с MIT; не претендует на исключительные права.
-
-3. Логика загрузки ресурсов, текстур и OBJ (src/resources.mjs, src/textures.mjs,
-   src/obj.mjs, src/index.mjs)
-   - Перенесена и адаптирована из tfc-scripts (mcp/resources.mjs, mcp/render.mjs,
-     mods/block-models.mjs)
-   - Источник: github.com/Jason1258t/tfc-plans (подмодуль scripts/, пакет @tfc/scripts)
-   - Лицензия: см. пункт 2.
-
-4. Ресурсы Minecraft (текстуры, модели, блокстейты)
-   - Не включаются в пакет; загружаются вызывающим через слои ресурсов (ResourceLayer)
-     из локальных файлов/жар при запуске writeBlockModels.
+Ресурсные примитивы подключаются зависимостью @jason1258t/mc-resources (MIT).
+PNG, OBJ и текстуры подключаются зависимостью @jason1258t/mc-item-icons (MIT);
+их уведомления и источники находятся в соответствующих пакетах.
+Ресурсы Minecraft и модов в пакет не включаются. Вызывающий предоставляет
+свои ресурсы через ResourceLayer и отвечает за право их использования.

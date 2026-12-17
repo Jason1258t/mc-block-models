@@ -1,15 +1,14 @@
 {
   "name": "@jason1258t/mc-block-models",
   "version": "0.1.0",
-  "private": true,
   "description": "Сборка моделей блоков и текстур Minecraft для просмотра схем.",
   "type": "module",
   "main": "dist/index.mjs",
   "types": "types/index.d.ts",
   "exports": {
     ".": {
-      "import": "./dist/index.mjs",
-      "types": "./types/index.d.ts"
+      "types": "./types/index.d.ts",
+      "import": "./dist/index.mjs"
     }
   },
   "license": "MIT",
@@ -40,6 +39,10 @@
     "test": "npm run check && npm run acceptance"
   },
   "dependencies": {
-    "@jason1258t/mc-resources": "0.1.0"
+    "@jason1258t/mc-resources": "0.1.0",
+    "@jason1258t/mc-item-icons": "0.1.0"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

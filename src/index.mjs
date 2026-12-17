@@ -27,7 +27,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { encodePng } from './map-png.mjs';
-import { loadTexture } from './textures.mjs';
+import { loadTexture, textureRuntime } from './textures.mjs';
 import { objTriangles } from './obj.mjs';
 import { loadModel, readJsonRes, resolveFaceTexture, resLoc } from './resources.mjs';
 
@@ -115,6 +115,7 @@ const FACING_Y = { south: 0, west: 90, north: 180, east: 270 };
 
 export function writeBlockModels({
   layers,
+  runtime = textureRuntime(layers),
   blockstates,
   models: modelFiles = [],
   codeBlock = null,
@@ -134,7 +135,7 @@ export function writeBlockModels({
     if (texRel.has(key)) return texRel.get(key);
     let rel = copyTexture ? copyTexture(key) : null;
     if (!rel) {
-      const t = loadTexture(layers, key, texCache);
+      const t = loadTexture(layers, key, texCache, runtime);
       if (t?.rgb) {
         const { ns, path: p } = resLoc(key);
         rel = `${ns}/${p}`;
@@ -194,7 +195,7 @@ export function writeBlockModels({
     // OBJ (neoforge:obj, ie_obj): треугольники в пикселях модели, uv 0–1 (v сверху) → { o: [x, y, z, u, v ×3], s }
     if (!m.elements && /(^|:)(ie_)?obj$/.test(m.loader ?? '')) {
       const r3 = (v) => Math.round(v * 1000) / 1000;
-      for (const t of objTriangles(layers, m, new Set())) {
+      for (const t of (runtime.objTriangles ?? objTriangles)(layers, m, new Set())) {
         let s = slots.indexOf(t.tex ?? '');
         if (s < 0) s = slots.push(t.tex ?? '') - 1;
         geo.push({ o: t.P.flatMap((p, i) => [...p.map(r3), r3(t.UV[i][0] * 16), r3(t.UV[i][1] * 16)]), s });
@@ -208,14 +209,20 @@ export function writeBlockModels({
   const byNs = new Map();
   for (const b of blockstates) {
     let arr = byNs.get(b.ns);
-    if (!arr) { arr = []; byNs.set(b.ns, arr); }
+    if (!arr) {
+      arr = [];
+      byNs.set(b.ns, arr);
+    }
     arr.push(b.path);
   }
   const partialsOf = new Map();
   for (const m of modelFiles) {
     if (!PARTIAL_NAMESPACES.has(m.ns)) continue;
     let arr = partialsOf.get(m.ns);
-    if (!arr) { arr = []; partialsOf.set(m.ns, arr); }
+    if (!arr) {
+      arr = [];
+      partialsOf.set(m.ns, arr);
+    }
     arr.push(m.path);
   }
   let partials = 0;

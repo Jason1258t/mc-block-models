@@ -74,11 +74,11 @@ export interface BlockModel {
 /** Выходной файл block-models/<ns>.json (формат v1). */
 export interface BlockModelsFile {
   v: number;
-  tex: string[];          // пути текстур в icons/, по слотам
+  tex: string[]; // пути текстур в icons/, по слотам
   geo: Array<Array<BlockElementGeo>>; // геометрии: индексы по m
-  m: Array<[number, number[]]>;       // модели: [geoIdx, texSlots]
+  m: Array<[number, number[]]>; // модели: [geoIdx, texSlots]
   b: Record<string, BlockVariantMap>; // по пути блока: { v: [[when, [pt…]], …] | { mp: [[when|null, [pt…]], …] } }
-  pm?: Record<string, number>;        // только для PARTIAL_NAMESPACES: модели по пути
+  pm?: Record<string, number>; // только для PARTIAL_NAMESPACES: модели по пути
 }
 
 /** Один элемент геометрии в выходном файле. */
@@ -125,6 +125,8 @@ export const BLOCK_MODELS_VERSION: number;
 export interface WriteBlockModelsOptions {
   /** Слои ресурсов (первый найденный файл побеждает). */
   layers: ResourceLayer[];
+  /** Контекст рендера сборки; по умолчанию использует только layers. */
+  runtime?: { loadTexture: typeof loadTexture; objTriangles?: typeof objTriangles };
   /** Блоки сборки: [{ ns, path }]. */
   blockstates: Array<{ ns: string; path: string }>;
   /** Модели блоков модов из PARTIAL_NAMESPACES: [{ ns, path: 'block/…' }]. */
@@ -154,24 +156,38 @@ export interface WriteBlockModelsResult {
   warnings: string[];
 }
 
-/** Загрузка текстуры (autonomная версия loadTexture). */
+/** Загрузка текстуры (loadTexture). */
 export function loadTexture(
   layers: ResourceLayer[],
   id: string,
   cache?: Map<string, TextureResult | TextureError | null>,
+  runtime?: {
+    loadTexture: (
+      layers: ResourceLayer[],
+      id: string,
+      cache?: Map<string, TextureResult | TextureError | null>,
+    ) => TextureResult | TextureError | null;
+  },
 ): TextureResult | TextureError | null;
 
-/** Разбор .obj в треугольники (autonomная версия objTriangles). */
-export function objTriangles(layers: ResourceLayer[], m: BlockModel, warnings: Set<string>): Array<{
+/** Разбор .obj в треугольники (objTriangles). */
+export function objTriangles(
+  layers: ResourceLayer[],
+  m: BlockModel,
+  warnings: Set<string>,
+): Array<{
   P: Array<[number, number, number]>;
   UV: Array<[number, number]>;
   tex: string | null;
   tint: number | null;
-  shade: number;
+  N: [number, number, number] | null;
 }>;
 
 /** Поиск ресурса по слоям. */
-export function findResource(layers: ResourceLayer[], p: string): { data: Buffer; layer: ResourceLayer; from: string } | null;
+export function findResource(
+  layers: ResourceLayer[],
+  p: string,
+): { data: Buffer; layer: ResourceLayer; from: string } | null;
 
 /** Чтение JSON ресурса (с BOM, lenient). */
 export function readJsonRes(
